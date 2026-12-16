@@ -5,14 +5,16 @@
   const minutesAfter = (date, mins) => new Date(date.getTime() + mins * 60000);
   const settingsFor = s => ({
     baseNorth: Number(s.carBaseToNorth ?? 25),
+    baseAgigea: Number(s.carBaseToAgigea ?? (Number(s.carBaseToNorth ?? 25)+Number(s.carNorthToAgigea ?? 20))),
+    agigeaBase: Number(s.carAgigeaToBase ?? (Number(s.carAgigeaToNorth ?? 20)+Number(s.carNorthToBase ?? 25))),
     northAgigea: Number(s.carNorthToAgigea ?? 20),
     agigeaNorth: Number(s.carAgigeaToNorth ?? 20),
     northBase: Number(s.carNorthToBase ?? 25),
     betweenNorth: Number(s.carWithinNorth ?? 25),
     betweenAgigea: Number(s.carWithinAgigea ?? 20)
   });
-  function outbound(zone, s){return zone==='Agigea'?s.baseNorth+s.northAgigea:s.baseNorth}
-  function inbound(zone, s){return zone==='Agigea'?s.agigeaNorth+s.northBase:s.northBase}
+  function outbound(zone, s){return zone==='Agigea'?s.baseAgigea:s.baseNorth}
+  function inbound(zone, s){return zone==='Agigea'?s.agigeaBase:s.northBase}
   function location(m){return m.type==='Mutare'?m.dockTo:m.dock}
   function leg(a,b,s){if(a.zone===b.zone){if(location(a)&&location(a)===location(b))return 0;return a.zone==='Agigea'?s.betweenAgigea:s.betweenNorth}return a.zone==='Agigea'?s.agigeaNorth:s.northAgigea}
   function passengerPlan(jobs){
