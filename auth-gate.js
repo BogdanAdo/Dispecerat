@@ -50,6 +50,14 @@ auth$('#authLoginForm').onsubmit=async event=>{
   event.preventDefault();authError('#loginError','');
   try{
     const config=readAuth(),password=auth$('#loginPassword').value;
+    const sync=window.portControlSync;
+    if(sync?.configured('Dispecer')&&sync?.configured('Pilot')){
+      let lastError;
+      for(const role of ['Dispecer','Pilot']){
+        try{await authenticateAs(role,password);return}catch(error){lastError=error}
+      }
+      throw lastError||new Error('Parolă incorectă.');
+    }
     if(await verifyPassword(password,config?.dispatcher))await authenticateAs('Dispecer',password);
     else if(await verifyPassword(password,config?.pilot))await authenticateAs('Pilot',password);
     else authError('#loginError','Parolă incorectă.');
