@@ -48,5 +48,11 @@
     }catch(error){status('Eroare de sincronizare',false);console.error('Supabase sync:',error);const {data}=await client.from('port_control_state').select('payload,revision').eq('id','main').maybeSingle();if(data?.payload){remoteRevision=Number(data.revision||0);window.applyCloudState?.(data.payload)}window.toast?.('Modificarea nu s-a sincronizat. Datele au fost reîncărcate din server.') }finally{pushing=false}
   }
   async function logout(){connectedRole=null;if(channel){await client?.removeChannel(channel);channel=null}if(client)await client.auth.signOut();status('Deconectat',false)}
-  window.portControlSync={available:()=>!!client,configured:role=>!!config?.[roleKey(role)],login,restore,publish,logout,status};
+  async function changePassword(role,currentPassword,newPassword){
+    if(!client||!connectedRole||connectedRole!==role)throw new Error('Sesiunea Supabase a expirat. Autentifică-te din nou.');
+    const email=config?.[roleKey(role)];if(!email)throw new Error('Adresa de e-mail pentru acest rol nu este configurată.');
+    const {error:loginError}=await client.auth.signInWithPassword({email,password:currentPassword});if(loginError)throw new Error('Parola actuală nu este corectă.');
+    const {error}=await client.auth.updateUser({password:newPassword});if(error)throw error;
+  }
+  window.portControlSync={available:()=>!!client,configured:role=>!!config?.[roleKey(role)],login,restore,publish,logout,status,changePassword};
 })();
