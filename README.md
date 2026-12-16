@@ -34,7 +34,7 @@ Pentru o previzualizare locală, deschide `index.html` în browser. Pentru insta
 - Fereastră „Situație live” cu manevre active, mașini aflate pe traseele calculate și pilotine asociate manevrelor în desfășurare.
 - Listă de cereri simultane cu navă, lungime, zonă, bazin, dană și necesar pe tonaj (cantități de 40 t, 20 t și 10 t). Propunerea selectează remorchere concrete din inventarul activ, ordonează cererile după resursele disponibile, apoi le programează succesiv; dispecerul poate aplica sau respinge ordinea.
 - Acces local cu două parole distincte, setate la prima utilizare; parola stabilește rolul de dispecer sau pilot. Dispecerul poate edita programul și resursele, iar pilotul poate schimba numai decalajul unei manevre. Parolele sunt hash-uite și rămân doar în browserul dispozitivului.
-- Decalajul modificat de pilot nu realocă singur resursele; el actualizează ora efectivă în verificarea conflictelor, ordonarea manevrelor, ferestrele remorcherelor, traseele mașinilor, calculele pilotinelor și fereastra live; ora planificată originală este păstrată.
+- Decalajul modificat de pilot actualizează ora efectivă și declanșează recalcularea automată a alocărilor și curselor; ora planificată originală este păstrată. Editarea orei, duratei, zonei, danei sau transportului pilotului declanșează aceeași recalculare.
 
 ## Reguli și ipoteze implementate
 
