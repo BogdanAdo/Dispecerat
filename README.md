@@ -59,6 +59,7 @@ Aplicația include un client Supabase și schema pentru sincronizarea stării pr
 2. Deschide SQL Editor și rulează `supabase-schema.sql`.
 3. E-mailurile ambelor conturi sunt completate în `supabase-config.js`, iar `supabase-schema.sql` atribuie rolurile `dispatcher` și `pilot`. Dacă ai rulat deja schema înainte să creezi contul pilot, rulează din nou scriptul după crearea lui.
 4. La prima accesare a aplicației, setează parolele locale folosind parolele conturilor Supabase corespunzătoare: parola contului de dispecer pentru câmpul dispecer și parola contului de pilot pentru câmpul pilot.
+5. Pentru ca dispecerul să poată schimba ambele parole din aplicație, publică funcția Supabase `supabase/functions/admin-passwords`. Din terminal, autentifică-te cu Supabase CLI și rulează `supabase link --project-ref wwujfohrrhwbevcaltry`, apoi `supabase functions deploy admin-passwords`. Funcția folosește cheia `service_role` doar pe server; nu o copia în aplicație și nu o adăuga în GitHub.
 4. În SQL Editor, atribuie rolurile folosind ID-urile conturilor din Authentication → Users:
 
 ```sql

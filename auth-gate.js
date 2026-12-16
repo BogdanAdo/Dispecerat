@@ -67,19 +67,20 @@ auth$('#authLoginForm').onsubmit=async event=>{
 auth$('#passwordsBtn').onclick=()=>{if(state.role==='Dispecer')auth$('#passwordDialog').showModal()};
 auth$('#passwordForm').onsubmit=async event=>{
   event.preventDefault();authError('#passwordError','');
-  if(state.role!=='Dispecer'){authError('#passwordError','Numai dispecerul poate schimba parola.');return}
-  const current=auth$('#currentAccountPassword').value,next=auth$('#newAccountPassword').value,confirm=auth$('#confirmAccountPassword').value;
-  if(next.length<8){authError('#passwordError','Parola nouă trebuie să aibă cel puțin 8 caractere.');return}
-  if(next!==confirm){authError('#passwordError','Confirmarea parolei nu coincide.');return}
+  if(state.role!=='Dispecer'){authError('#passwordError','Numai dispecerul poate schimba parolele.');return}
+  const current=auth$('#currentAccountPassword').value,dispatch=auth$('#newDispatchPassword').value,dispatch2=auth$('#confirmDispatchPassword').value,pilot=auth$('#newPilotPassword').value,pilot2=auth$('#confirmPilotPassword').value;
+  if(dispatch.length<8||pilot.length<8){authError('#passwordError','Fiecare parolă trebuie să aibă cel puțin 8 caractere.');return}
+  if(dispatch!==dispatch2||pilot!==pilot2){authError('#passwordError','Confirmările parolelor nu coincid.');return}
+  if(dispatch===pilot){authError('#passwordError','Alege parole diferite pentru dispecer și pilot.');return}
   try{
-    if(window.portControlSync?.configured(state.role))await window.portControlSync.changePassword(state.role,current,next);
+    if(window.portControlSync?.configured('Dispecer'))await window.portControlSync.changeRolePasswords(current,dispatch,pilot);
     else{
-      const config=readAuth(),key='dispatcher';
-      if(!await verifyPassword(current,config?.[key])){authError('#passwordError','Parola actuală nu este corectă.');return}
-      config[key]=await savePassword(next);localStorage.setItem(AUTH_STORE,JSON.stringify(config));
+      const config=readAuth();
+      if(!await verifyPassword(current,config?.dispatcher)){authError('#passwordError','Parola actuală a dispecerului nu este corectă.');return}
+      config.dispatcher=await savePassword(dispatch);config.pilot=await savePassword(pilot);localStorage.setItem(AUTH_STORE,JSON.stringify(config));
     }
-    auth$('#passwordDialog').close();auth$('#passwordForm').reset();toast('Parola contului a fost actualizată.');
-  }catch(error){authError('#passwordError',error.message||'Nu am putut actualiza parola.')}
+    auth$('#passwordDialog').close();auth$('#passwordForm').reset();toast('Parolele dispecerului și pilotului au fost actualizate.');
+  }catch(error){authError('#passwordError',error.message||'Nu am putut actualiza parolele.')}
 };
 
 auth$('#logoutBtn').onclick=async()=>{
