@@ -18,12 +18,12 @@ Pentru o previzualizare locală, deschide `index.html` în browser. Pentru insta
 - Lucrează cel mult două pilotine. Numele din liste pot fi modificate sau șterse.
 - Necesarul de remorchere se introduce pe tonaj și se respectă exact; transferul între zone se calculează din poziția remorcherului.
 - Pilotul are nevoie de timp de deplasare între două manevre. Manevrele în desfășurare nu sunt realocate.
-- La mutare, pilotina este opțională. Algoritmul numără piloții alocați aceleiași mașini pe trasee suprapuse și limitează mașina la patru piloți, fără câmp de numărare manuală.
+- Pentru fiecare manevră se alege cum ajunge pilotul la dană sau cum este preluat: cu mașina, pilotina ori remorcherul. La mutare, mașina preia pilotul la dana de destinație, după terminarea manevrei; pilotina rămâne opțională dacă nu este aleasă ca transport.
 - O pilotină poate deservi manevre suprapuse în aceeași zonă dacă piloții transportați însumează cel mult cinci; pilotina se poate realoca în afara acestor intervale.
 - După o plecare, dacă pilotina are o următoare manevră planificată, se verifică dacă intervalul permite retur și o nouă deplasare: la bază folosind `boatBase` în fiecare sens, apoi la Șerpărie folosind `boatLeg` în fiecare sens. Se recomandă baza dacă există cel puțin 2 × timpul bazei; altfel Șerpărie dacă există cel puțin 2 × timpul segmentului. Cardul afișează debarcarea pilotului și plecarea spre următoarea navă. Această estimare folosește timpii configurați și nu folosește GPS.
 - Formularul manevrei cere doar ora. Data pentru o manevră nouă vine din filtrul de zi; la editare data inițială se păstrează.
 - Remorchere: la plecare intervalul de utilizare este primele 30 min; la sosire, ultimele 40 min; la mutare, toată manevra. Ora îmbarcării pilotului este introdusă pentru estimarea sosirii remorcherelor: +15 min în Agigea, +30 min în Constanța Nord. Dacă estimarea este după începutul intervalului final de folosire, apare avertizare. Remorcherele sunt ținute ocupate din estimata sosire la navă până la terminarea manevrei. Un remorcher poate fi folosit din nou când intervalele nu se suprapun; între zone se adaugă și timpul configurat pentru transfer.
-- Pentru transportul cu mașina, opririle se ordonează după ora manevrei. Algoritmul grupează până la patru piloți într-un traseu, pleacă din bază pentru prima destinație și apoi continuă către următoarea; sosirea la fiecare oprire trebuie să fie în intervalul −10/+10 minute față de ora manevrei. Dacă traseul nu încape, încearcă o cursă nouă din bază și verifică dacă mașina are timp să revină. Timpii editabili impliciți: Bază–Constanța Nord 25 min, Constanța Nord–Agigea 20 min, Agigea–Constanța Nord 20 min, Constanța Nord–bază 25 min; între dane din aceeași zonă, 25 min în Constanța Nord și 20 min în Agigea.
+- Pentru transportul cu mașina, opririle se ordonează după ora de îmbarcare sau preluare a pilotului. Se verifică numărul de piloți aflați simultan la bord, cu maximum patru; pilotul este debarcat la oprirea sosirii și preluat la oprirea plecării sau mutării. Sosirea mașinii la fiecare oprire poate fi cu cel mult 10 minute mai devreme sau mai târziu decât ora necesară. Dacă traseul nu încape, încearcă o cursă nouă din bază și verifică dacă mașina are timp să revină. Timpii editabili impliciți: Bază–Constanța Nord 25 min, Constanța Nord–Agigea 20 min, Agigea–Constanța Nord 20 min, Constanța Nord–bază 25 min; între dane din aceeași zonă, 25 min în Constanța Nord și 20 min în Agigea.
 - Nave cu lungime zecimală, durată configurabilă, timp planificat, stare și note de întârziere.
 - Inventare editabile de piloți (categoria 1/2), pilotine, exact două mașini inițiale, remorchere cu tonaj/companie/zonă și echipe de legători.
 - Selectarea resurselor active pentru tură din inventarul complet.
@@ -48,7 +48,24 @@ Pentru o previzualizare locală, deschide `index.html` în browser. Pentru insta
 
 ## Limitări importante
 
-Aceasta este o versiune demonstrativă statică, cu date și hash-urile parolelor păstrate local în browser. Parolele nu sunt verificate de server și nu se sincronizează între dispozitive; utilizatorii pot ocoli controlul în browser, deci nu reprezintă securitate potrivită pentru operare reală. Nu are bază relațională, sincronizare multiutilizator în timp real, jurnal de audit, GPS, export Excel/PDF sau motor matematic global CP-SAT/MILP. Optimizarea este o alocare euristică simplă, nu certifică fezabilitatea operațională și poate rata combinații mai bune.
+Aceasta este o versiune demonstrativă. Sincronizarea Supabase este pregătită în cod, dar rămâne inactivă până la crearea conturilor Auth, atribuirea rolurilor și completarea adreselor de e-mail din configurație. Până atunci, datele și hash-urile parolelor rămân locale în browser; utilizatorii pot ocoli controlul local, deci nu reprezintă securitate potrivită pentru operare reală. Nu include jurnal de audit, GPS, export Excel/PDF sau motor matematic global CP-SAT/MILP. Optimizarea este o alocare euristică simplă, nu certifică fezabilitatea operațională și poate rata combinații mai bune.
+
+## Pregătirea sincronizării Supabase
+
+Aplicația include un client Supabase și schema pentru sincronizarea stării programului. Configurația proiectului este în `supabase-config.js`; cheia publishable poate fi inclusă în aplicația web, însă nu înlocuiește autentificarea utilizatorilor. Sincronizarea pornește numai după autentificarea Supabase și asocierea fiecărui utilizator cu rolul `dispatcher` sau `pilot`.
+
+1. În Supabase, creează conturile Auth pentru dispecer și piloți. Folosește parola corespunzătoare setată în aplicație și adresele de e-mail respective.
+2. Deschide SQL Editor și rulează `supabase-schema.sql`.
+3. În `supabase-config.js`, completează `dispatcherEmail` și `pilotEmail`.
+4. În SQL Editor, atribuie rolurile folosind ID-urile conturilor din Authentication → Users:
+
+```sql
+insert into public.port_control_roles (user_id, role) values
+  ('UUID_CONT_DISPECER', 'dispatcher'),
+  ('UUID_CONT_PILOT', 'pilot');
+```
+
+La prima autentificare online, dispecerul publică starea locală curentă dacă baza este goală; altfel se încarcă starea deja salvată. Piloții pot citi starea comună și pot transmite decalajul unei manevre printr-o funcție SQL dedicată. Actualizările de program și resurse sunt rezervate rolului de dispecer. Până la completarea conturilor și a rolurilor, aplicația rămâne în modul local al browserului.
 
 Nu utiliza această versiune pentru dispecerat real și nu introduce date sensibile. Pentru operare reală este necesar un backend securizat cu PostgreSQL, autentificare și politici de acces, sincronizare concurentă, audit și un optimizator verificat împreună cu personalul portuar autorizat. Nicio propunere software nu înlocuiește regulile de siguranță sau aprobarea dispecerului.
 

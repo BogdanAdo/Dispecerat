@@ -26,9 +26,13 @@ function showAuthMode(setup){
   auth$('#authLogin').classList.toggle('hidden',setup);
   if(setup)auth$('#setupDispatch').focus();else auth$('#loginPassword').focus();
 }
-function authenticateAs(role){
+async function authenticateAs(role,password=null){
+  if(window.portControlSync?.configured(role)){
+    const result=password!==null?await window.portControlSync.login(role,password,state):await window.portControlSync.restore(role,state);
+    if(!result.configured)throw new Error('Nu există o sesiune Supabase activă. Autentifică-te din nou.');
+  }
   state.role=role;sessionStorage.setItem(AUTH_SESSION,role);auth$('#logoutBtn').textContent=role==='Dispecer'?'D':'P';
-  auth$('#authGate').classList.add('hidden');save();
+  auth$('#authGate').classList.add('hidden');render();
 }
 
 auth$('#authSetupForm').onsubmit=async event=>{
@@ -37,7 +41,7 @@ auth$('#authSetupForm').onsubmit=async event=>{
   if(dispatch.length<8||pilot.length<8){authError('#setupError','Fiecare parolă trebuie să aibă cel puțin 8 caractere.');return}
   if(dispatch!==auth$('#setupDispatch2').value||pilot!==auth$('#setupPilot2').value){authError('#setupError','Confirmările parolelor nu coincid.');return}
   if(dispatch===pilot){authError('#setupError','Alege parole diferite pentru dispeceri și piloți.');return}
-  try{localStorage.setItem(AUTH_STORE,JSON.stringify({dispatcher:await savePassword(dispatch),pilot:await savePassword(pilot)}));authenticateAs('Dispecer')}
+  try{localStorage.setItem(AUTH_STORE,JSON.stringify({dispatcher:await savePassword(dispatch),pilot:await savePassword(pilot)}));await authenticateAs('Dispecer',dispatch)}
   catch(error){authError('#setupError',error.message||'Nu am putut salva parolele.')}
 };
 
@@ -45,8 +49,8 @@ auth$('#authLoginForm').onsubmit=async event=>{
   event.preventDefault();authError('#loginError','');
   try{
     const config=readAuth(),password=auth$('#loginPassword').value;
-    if(await verifyPassword(password,config?.dispatcher))authenticateAs('Dispecer');
-    else if(await verifyPassword(password,config?.pilot))authenticateAs('Pilot');
+    if(await verifyPassword(password,config?.dispatcher))await authenticateAs('Dispecer',password);
+    else if(await verifyPassword(password,config?.pilot))await authenticateAs('Pilot',password);
     else authError('#loginError','Parolă incorectă.');
   }catch(error){authError('#loginError',error.message||'Autentificarea nu a reușit.')}
 };
@@ -67,12 +71,12 @@ auth$('#passwordForm').onsubmit=async event=>{
   }catch(error){authError('#passwordError',error.message||'Nu am putut actualiza parolele.')}
 };
 
-auth$('#logoutBtn').onclick=()=>{
-  sessionStorage.removeItem(AUTH_SESSION);state.role='Vizualizare';auth$('#logoutBtn').textContent='↪';save();
+auth$('#logoutBtn').onclick=async()=>{
+  await window.portControlSync?.logout();sessionStorage.removeItem(AUTH_SESSION);state.role='Vizualizare';auth$('#logoutBtn').textContent='↪';save();
   auth$('#authLoginForm').reset();authError('#loginError','');showAuthMode(!readAuth());
 };
 
 const savedAuth=readAuth(),sessionRole=sessionStorage.getItem(AUTH_SESSION);
 if(!savedAuth)showAuthMode(true);
-else if(sessionRole==='Dispecer'||sessionRole==='Pilot')authenticateAs(sessionRole);
+else if(sessionRole==='Dispecer'||sessionRole==='Pilot')authenticateAs(sessionRole).catch(error=>{sessionStorage.removeItem(AUTH_SESSION);authError('#loginError',error.message||'Sesiunea nu a putut fi restaurată.');showAuthMode(false)});
 else showAuthMode(false);
