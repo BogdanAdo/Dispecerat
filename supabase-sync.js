@@ -53,7 +53,7 @@
     const email=config?.dispatcherEmail;if(!email||!config?.pilotEmail)throw new Error('Adresele ambelor conturi nu sunt configurate.');
     const {error:loginError}=await client.auth.signInWithPassword({email,password:currentPassword});if(loginError)throw new Error('Parola actuală a dispecerului nu este corectă.');
     const {data,error}=await client.functions.invoke('admin-passwords',{body:{dispatcherEmail:email,pilotEmail:config.pilotEmail,dispatcherPassword,pilotPassword}});
-    if(error)throw new Error(data?.error||error.message||'Funcția Supabase pentru schimbarea parolelor nu este instalată.');
+    if(error){let detail=data?.error||'';try{if(!detail&&error.context?.json){const body=await error.context.json();detail=body?.error||''}}catch{}if(error.name==='FunctionsFetchError')throw new Error('Nu am putut contacta funcția admin-passwords. Verifică dacă a fost publicată în proiectul Supabase wwujfohrrhwbevcaltry.');throw new Error(detail||error.message||'Funcția admin-passwords a răspuns cu eroare.')}
     if(data?.error)throw new Error(data.error);
   }
   window.portControlSync={available:()=>!!client,configured:role=>!!config?.[roleKey(role)],login,restore,publish,logout,status,changeRolePasswords};
