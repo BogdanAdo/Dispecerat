@@ -1,7 +1,7 @@
 (function(){
   const active = m => m.status !== 'Anulată' && m.status !== 'Finalizată';
   const planned = m => new Date(new Date(m.start).getTime() + Number(m.delay || 0) * 60000);
-  const pickupTime = m => new Date(planned(m).getTime() + (m.type === 'Plecare' || m.type === 'Mutare' ? Number(m.duration || 90) : 0) * 60000);
+  const pickupTime = m => new Date(planned(m).getTime() + Number(m.duration || 90) * 60000);
   const minutesAfter = (date, mins) => new Date(date.getTime() + mins * 60000);
   const settingsFor = s => ({
     baseNorth: Number(s.carBaseToNorth ?? 25),
@@ -16,9 +16,8 @@
   function location(m){return m.type==='Mutare'?m.dockTo:m.dock}
   function leg(a,b,s){if(a.zone===b.zone){if(location(a)&&location(a)===location(b))return 0;return a.zone==='Agigea'?s.betweenAgigea:s.betweenNorth}return a.zone==='Agigea'?s.agigeaNorth:s.northAgigea}
   function passengerPlan(jobs){
-    const onboard=new Set(jobs.filter(m=>m.type==='Sosire').map(m=>m.pilot||m.id));let peak=new Set(onboard);
-    if(onboard.size>4)return null;
-    for(const job of jobs){const pilot=job.pilot||job.id;if(job.type==='Sosire')onboard.delete(pilot);else onboard.add(pilot);if(onboard.size>4)return null;if(onboard.size>peak.size)peak=new Set(onboard)}
+    const onboard=new Set();let peak=new Set(onboard);
+    for(const job of jobs){onboard.add(job.pilot||job.id);if(onboard.size>4)return null;if(onboard.size>peak.size)peak=new Set(onboard)}
     return{peak,onboard};
   }
   window.buildCarPlan=function(list,carName,settings){
