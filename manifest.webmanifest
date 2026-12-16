@@ -1,0 +1,12 @@
+{
+  "name": "Port Control Constanța",
+  "short_name": "Port Control",
+  "description": "Planificare pentru manevre portuare",
+  "lang": "ro-RO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f7",
+  "theme_color": "#071b2b",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

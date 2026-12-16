@@ -1,0 +1,78 @@
+const AUTH_STORE='port-control-passwords-v1';
+const AUTH_SESSION='port-control-auth-role';
+const auth$=selector=>document.querySelector(selector);
+const authBytesToBase64=bytes=>btoa(String.fromCharCode(...bytes));
+const authBase64ToBytes=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
+
+async function passwordHash(password,salt){
+  if(!crypto.subtle)throw new Error('Autentificarea cu parolă necesită HTTPS (GitHub Pages) sau localhost.');
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:180000,hash:'SHA-256'},key,256);
+  return authBytesToBase64(new Uint8Array(bits));
+}
+async function savePassword(password){
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  return{salt:authBytesToBase64(salt),hash:await passwordHash(password,salt)};
+}
+async function verifyPassword(password,record){
+  if(!record)return false;
+  return(await passwordHash(password,authBase64ToBytes(record.salt)))===record.hash;
+}
+function readAuth(){try{return JSON.parse(localStorage.getItem(AUTH_STORE)||'null')}catch{return null}}
+function authError(id,message){auth$(id).textContent=message}
+function showAuthMode(setup){
+  auth$('#authGate').classList.remove('hidden');
+  auth$('#authSetup').classList.toggle('hidden',!setup);
+  auth$('#authLogin').classList.toggle('hidden',setup);
+  if(setup)auth$('#setupDispatch').focus();else auth$('#loginPassword').focus();
+}
+function authenticateAs(role){
+  state.role=role;sessionStorage.setItem(AUTH_SESSION,role);auth$('#logoutBtn').textContent=role==='Dispecer'?'D':'P';
+  auth$('#authGate').classList.add('hidden');save();
+}
+
+auth$('#authSetupForm').onsubmit=async event=>{
+  event.preventDefault();authError('#setupError','');
+  const dispatch=auth$('#setupDispatch').value,pilot=auth$('#setupPilot').value;
+  if(dispatch.length<8||pilot.length<8){authError('#setupError','Fiecare parolă trebuie să aibă cel puțin 8 caractere.');return}
+  if(dispatch!==auth$('#setupDispatch2').value||pilot!==auth$('#setupPilot2').value){authError('#setupError','Confirmările parolelor nu coincid.');return}
+  if(dispatch===pilot){authError('#setupError','Alege parole diferite pentru dispeceri și piloți.');return}
+  try{localStorage.setItem(AUTH_STORE,JSON.stringify({dispatcher:await savePassword(dispatch),pilot:await savePassword(pilot)}));authenticateAs('Dispecer')}
+  catch(error){authError('#setupError',error.message||'Nu am putut salva parolele.')}
+};
+
+auth$('#authLoginForm').onsubmit=async event=>{
+  event.preventDefault();authError('#loginError','');
+  try{
+    const config=readAuth(),password=auth$('#loginPassword').value;
+    if(await verifyPassword(password,config?.dispatcher))authenticateAs('Dispecer');
+    else if(await verifyPassword(password,config?.pilot))authenticateAs('Pilot');
+    else authError('#loginError','Parolă incorectă.');
+  }catch(error){authError('#loginError',error.message||'Autentificarea nu a reușit.')}
+};
+
+auth$('#passwordsBtn').onclick=()=>{if(state.role==='Dispecer')auth$('#passwordDialog').showModal()};
+auth$('#passwordForm').onsubmit=async event=>{
+  event.preventDefault();authError('#passwordError','');
+  try{
+    const config=readAuth(),current=auth$('#currentDispatch').value;
+    if(!await verifyPassword(current,config?.dispatcher)){authError('#passwordError','Parola actuală a dispecerului nu este corectă.');return}
+    const d=auth$('#newDispatch').value,d2=auth$('#newDispatch2').value,p=auth$('#newPilot').value,p2=auth$('#newPilot2').value;
+    if(!d&&!p){authError('#passwordError','Introdu cel puțin o parolă nouă.');return}
+    if((d&&d.length<8)||(p&&p.length<8)){authError('#passwordError','Parolele noi trebuie să aibă cel puțin 8 caractere.');return}
+    if(d!==d2||p!==p2){authError('#passwordError','Confirmările parolelor noi nu coincid.');return}
+    if(d&&p&&d===p){authError('#passwordError','Alege parole diferite pentru dispeceri și piloți.');return}
+    if(d)config.dispatcher=await savePassword(d);if(p)config.pilot=await savePassword(p);
+    localStorage.setItem(AUTH_STORE,JSON.stringify(config));auth$('#passwordDialog').close();auth$('#passwordForm').reset();toast('Parolele au fost actualizate în acest browser.');
+  }catch(error){authError('#passwordError',error.message||'Nu am putut actualiza parolele.')}
+};
+
+auth$('#logoutBtn').onclick=()=>{
+  sessionStorage.removeItem(AUTH_SESSION);state.role='Vizualizare';auth$('#logoutBtn').textContent='↪';save();
+  auth$('#authLoginForm').reset();authError('#loginError','');showAuthMode(!readAuth());
+};
+
+const savedAuth=readAuth(),sessionRole=sessionStorage.getItem(AUTH_SESSION);
+if(!savedAuth)showAuthMode(true);
+else if(sessionRole==='Dispecer'||sessionRole==='Pilot')authenticateAs(sessionRole);
+else showAuthMode(false);

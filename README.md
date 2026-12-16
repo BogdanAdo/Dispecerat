@@ -13,6 +13,9 @@ Pentru o previzualizare locală, deschide `index.html` în browser. Pentru insta
 - Programarea manevrelor în bazinele B30, B40, B50 și B60 din Constanța Nord și PL / Bazin Mare din Agigea, inclusiv mutări între zone. Se introduc danele pentru sosire/plecare și danele inițială/finală la mutare.
 - Opțiune „Fără bazin”; în acest caz, câmpul de dană devine opțional, iar verificarea nu rezervă un bazin.
 - Butonul de optimizare arată modificările propuse și le aplică numai după acceptul dispecerului.
+- Lucrează cel mult două pilotine. Numele din liste pot fi modificate sau șterse.
+- Necesarul de remorchere se introduce pe tonaj și se respectă exact; transferul între zone se calculează din poziția remorcherului.
+- Pilotul are nevoie de timp de deplasare între două manevre. Manevrele în desfășurare nu sunt realocate.
 - La mutare, pilotina este opțională. Algoritmul numără piloții alocați aceleiași mașini pe trasee suprapuse și limitează mașina la patru piloți, fără câmp de numărare manuală.
 - O pilotină poate deservi manevre suprapuse în aceeași zonă dacă piloții transportați însumează cel mult cinci; pilotina se poate realoca în afara acestor intervale.
 - După o plecare, dacă pilotina are o următoare manevră planificată, se verifică dacă intervalul permite retur și o nouă deplasare: la bază folosind `boatBase` în fiecare sens, apoi la Șerpărie folosind `boatLeg` în fiecare sens. Se recomandă baza dacă există cel puțin 2 × timpul bazei; altfel Șerpărie dacă există cel puțin 2 × timpul segmentului. Cardul afișează debarcarea pilotului și plecarea spre următoarea navă. Această estimare folosește timpii configurați și nu folosește GPS.
@@ -29,11 +32,11 @@ Pentru o previzualizare locală, deschide `index.html` în browser. Pentru insta
 - Fereastră „Situație live” cu manevre active, mașini aflate pe traseele calculate și pilotine asociate manevrelor în desfășurare.
 - Listă de cereri simultane cu navă, lungime, zonă, bazin, dană și necesar pe tonaj (cantități de 40 t, 20 t și 10 t). Propunerea selectează remorchere concrete din inventarul activ, ordonează cererile după resursele disponibile, apoi le programează succesiv; dispecerul poate aplica sau respinge ordinea.
 - Acces local cu două parole distincte, setate la prima utilizare; parola stabilește rolul de dispecer sau pilot. Dispecerul poate edita programul și resursele, iar pilotul poate schimba numai decalajul unei manevre. Parolele sunt hash-uite și rămân doar în browserul dispozitivului.
-- Decalajul modificat de pilot declanșează recalcularea programului și actualizează ora efectivă în verificarea conflictelor, ordonarea manevrelor, ferestrele remorcherelor, traseele mașinilor, calculele pilotinelor și fereastra live; ora planificată originală este păstrată.
+- Decalajul modificat de pilot nu realocă singur resursele; el actualizează ora efectivă în verificarea conflictelor, ordonarea manevrelor, ferestrele remorcherelor, traseele mașinilor, calculele pilotinelor și fereastra live; ora planificată originală este păstrată.
 
 ## Reguli și ipoteze implementate
 
-- Pilotul categoria 1 poate deservi orice navă; categoria 2 poate deservi nave de cel mult pragul configurat (implicit 200 m). Prin urmare 200 m intră la categoria 2.
+- Pilotul categoria 1 poate deservi orice navă; categoria 2 poate deservi nave de cel mult pragul configurat (implicit 200 m). La exact prag categoria se alege în Configurare (implicit 2).
 - Echipa de legători rămâne selectabilă și vizibilă, dar nu influențează verificările sau optimizarea.
 - Nu se admit două manevre simultane în același bazin sau folosind aceeași resursă identificată.
 - Mutarea cere bazine inițial și final diferite.
