@@ -13,6 +13,8 @@ Pentru o previzualizare locală, deschide `index.html` în browser. Pentru insta
 - Programarea manevrelor în bazinele B30, B40, B50 și B60 din Constanța Nord și PL / Bazin Mare din Agigea, inclusiv mutări între zone. Se introduc danele pentru sosire/plecare și danele inițială/finală la mutare.
 - Opțiune „Fără bazin”; în acest caz, câmpul de dană devine opțional, iar verificarea nu rezervă un bazin.
 - Butonul de optimizare arată modificările propuse și le aplică numai după acceptul dispecerului.
+- Ocuparea bazinului: la plecare și mutare, bazinul inițial se eliberează după 30 min; la sosire, ora manevrei este urcarea pilotului, iar nava ajunge în bazin după 45–60 min (calculul folosește 45). La mutare, bazinul final e rezervat din momentul părăsirii celui inițial. Valorile se schimbă în Configurare.
+- Cererile simultane pornesc fiecare de la ora cerută; se decalează numai dacă există un conflict.
 - Lucrează cel mult două pilotine. Numele din liste pot fi modificate sau șterse.
 - Necesarul de remorchere se introduce pe tonaj și se respectă exact; transferul între zone se calculează din poziția remorcherului.
 - Pilotul are nevoie de timp de deplasare între două manevre. Manevrele în desfășurare nu sunt realocate.

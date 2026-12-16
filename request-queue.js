@@ -38,14 +38,14 @@
     if(!timeValue){toast('Alege ora solicitată pentru grup.');return}
     let cursor=new Date(`${date}T${timeValue}`),remaining=[...state.requests],scheduled=[],blocked=[];
     for(let n=0;n<state.requests.length&&remaining.length;n++){
-      let chosen=null,attempts=0;
+      let chosen=null,attempts=0;cursor=new Date(`${date}T${timeValue}`);
       while(!chosen&&attempts<48){
         const options=remaining.map((request,index)=>({request,index,...assignmentsFor(request,cursor,scheduled)})).filter(x=>x.first&&!waitingForSameBasinPriority(x.request,remaining));
         if(options.length){options.sort((a,b)=>a.count-b.count||b.request.tugCount-a.request.tugCount||b.request.tugPower-a.request.tugPower||b.request.length-a.request.length||a.index-b.index);chosen=options[0];break}
         cursor=new Date(+cursor+15*60000);attempts++;
       }
       if(!chosen){for(const request of remaining)blocked.push({ship:request.ship,message:'Nu s-a găsit o alocare fezabilă în următoarele 12 ore.'});break}
-      scheduled.push({requestId:chosen.request.id,maneuver:chosen.first});remaining=remaining.filter(r=>r.id!==chosen.request.id);cursor=new Date(+endDate(chosen.first)+Number(state.settings.berthBuffer||0)*60000);
+      scheduled.push({requestId:chosen.request.id,maneuver:chosen.first});remaining=remaining.filter(r=>r.id!==chosen.request.id);
     }
     state.queueProposal={date,requestedTime:timeValue,items:scheduled,blocked};save();toast(scheduled.length?`Ordine propusă pentru ${scheduled.length} manevre.`:'Nu a fost găsită o ordine fezabilă.');
   }
