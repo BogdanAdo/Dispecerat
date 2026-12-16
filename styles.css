@@ -16,3 +16,5 @@
 
 .tug-company-group .inventory-add select[data-zone-tug]{max-width:118px}
 .tug-option{align-items:center;min-height:54px;padding:8px;gap:8px}.tug-option span{display:grid;gap:3px;min-width:0}.tug-option b{font-size:10px;line-height:1.2;color:var(--ink)}.tug-option small{font-size:9px;color:var(--blue);font-weight:700}.tug-option em{font-size:8px;color:var(--muted);font-style:normal}@media(max-width:720px){.tug-options{grid-template-columns:1fr;max-height:190px}}
+
+.tug-company-group .inventory-add{flex-wrap:wrap}.tug-company-group .inventory-add input[data-new-tug]{flex:1 0 100%;min-width:100%;height:36px;color:var(--ink);font-size:12px;padding:8px 10px}.tug-company-group .inventory-add input[data-new-tug]::placeholder{color:#758792;opacity:1}
