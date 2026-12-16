@@ -72,3 +72,5 @@ Nu utiliza această versiune pentru dispecerat real și nu introduce date sensib
 ## Date de inventar demo
 
 Inventarul inițial este fictiv. Actualizează lista completă și resursele active prin **Resurse → Editează inventarul**. Manevrele demo pot fi încărcate cu butonul „Reîncarcă demo”. Datele demo înlocuiesc datele salvate local.
+
+- Succesiunea pilotinelor între o plecare și următoarea navă: la un interval mai mare de 30 de minute, pilotina merge la Șerpărie pentru preluarea/debarcarea piloților; la maximum 30 de minute, pilotul așteaptă pe pilotină sosirea celei de-a doua nave. Dacă aceeași persoană trece de la o plecare la o sosire, pilotina face transferul direct, estimat la 30 de minute.
