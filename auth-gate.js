@@ -27,6 +27,7 @@ function showAuthMode(setup){
   if(setup)auth$('#setupDispatch').focus();else auth$('#loginPassword').focus();
 }
 async function authenticateAs(role,password=null){
+  if(window.portControlSync?.available()&&(window.portControlSync.configured('Dispecer')||window.portControlSync.configured('Pilot'))&&!window.portControlSync.configured(role))throw new Error('Contul Supabase pentru acest rol nu este configurat încă.');
   if(window.portControlSync?.configured(role)){
     const result=password!==null?await window.portControlSync.login(role,password,state):await window.portControlSync.restore(role,state);
     if(!result.configured)throw new Error('Nu există o sesiune Supabase activă. Autentifică-te din nou.');

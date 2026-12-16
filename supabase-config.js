@@ -2,6 +2,6 @@
 window.PORT_CONTROL_SUPABASE = {
   url: 'https://wwujfohrrhwbevcaltry.supabase.co',
   publishableKey: 'sb_publishable_B8uJTCs5GZvOKWWZ7qYrxA_E0uvVXod',
-  dispatcherEmail: '',
-  pilotEmail: ''
+  dispatcherEmail: 'bogdanadochiei@gmail.com',
+  pilotEmail: 'soadok2004@yahoo.com'
 };

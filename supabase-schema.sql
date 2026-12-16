@@ -121,3 +121,14 @@ begin
 exception when duplicate_object then
   null;
 end $$;
+
+-- Asociază utilizatorul de dispecerat deja creat în Supabase Auth.
+insert into public.port_control_roles (user_id, role)
+select id, 'dispatcher' from auth.users
+where lower(email) = lower('bogdanadochiei@gmail.com')
+on conflict (user_id) do update set role = excluded.role;
+
+insert into public.port_control_roles (user_id, role)
+select id, 'pilot' from auth.users
+where lower(email) = lower('soadok2004@yahoo.com')
+on conflict (user_id) do update set role = excluded.role;

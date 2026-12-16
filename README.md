@@ -55,9 +55,10 @@ Aceasta este o versiune demonstrativă. Sincronizarea Supabase este pregătită 
 
 Aplicația include un client Supabase și schema pentru sincronizarea stării programului. Configurația proiectului este în `supabase-config.js`; cheia publishable poate fi inclusă în aplicația web, însă nu înlocuiește autentificarea utilizatorilor. Sincronizarea pornește numai după autentificarea Supabase și asocierea fiecărui utilizator cu rolul `dispatcher` sau `pilot`.
 
-1. În Supabase, creează conturile Auth pentru dispecer și piloți. Folosește parola corespunzătoare setată în aplicație și adresele de e-mail respective.
+1. Creează câte un cont Auth pentru dispecer și pilot. Contul de dispecer existent este asociat automat cu rolul `dispatcher` de scriptul SQL.
 2. Deschide SQL Editor și rulează `supabase-schema.sql`.
-3. În `supabase-config.js`, completează `dispatcherEmail` și `pilotEmail`.
+3. E-mailurile ambelor conturi sunt completate în `supabase-config.js`, iar `supabase-schema.sql` atribuie rolurile `dispatcher` și `pilot`. Dacă ai rulat deja schema înainte să creezi contul pilot, rulează din nou scriptul după crearea lui.
+4. La prima accesare a aplicației, setează parolele locale folosind parolele conturilor Supabase corespunzătoare: parola contului de dispecer pentru câmpul dispecer și parola contului de pilot pentru câmpul pilot.
 4. În SQL Editor, atribuie rolurile folosind ID-urile conturilor din Authentication → Users:
 
 ```sql
