@@ -68,3 +68,7 @@
 .check-field:has(#tugs){grid-column:1/-1}
 .tug-option{display:flex!important;flex-direction:row!important;align-items:center!important}
 .tug-option input{flex:none}
+.pw-wrap{display:block!important;width:100%!important;position:relative!important}
+.pw-wrap input{width:100%!important;box-sizing:border-box;padding-right:48px!important}
+.pw-wrap .pw-eye{position:absolute!important;right:6px!important;left:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:8px;display:flex!important;align-items:center;justify-content:center;font-size:18px!important;line-height:1}
+.pw-wrap .pw-eye:hover{background:#0000000d!important}
