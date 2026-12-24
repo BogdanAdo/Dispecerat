@@ -23,7 +23,7 @@
     if(!pilotList.length||!boats.length||!cars.length||!tugSets.length)return{first:null,count:0};
     const base=state.maneuvers;try{
       for(const pilot of pilotList)for(const boat of boats)for(const car of cars)for(const tugs of tugSets){
-        const trial=makeCandidate(request,start,pilot,boat,car,tugs);state.maneuvers=base.concat(scheduled,trial);const problems=conflicts(trial);state.maneuvers=base;
+        const trial=makeCandidate(request,start,pilot,boat,car,tugs);state.maneuvers=base.concat(scheduled.map(x=>x.maneuver),trial);const problems=conflicts(trial);state.maneuvers=base;
         if(!problems.length){count++;if(!first)first=trial;if(count>=100) return{first,count}}
       }
     }finally{state.maneuvers=base}
