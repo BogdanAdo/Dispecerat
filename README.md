@@ -84,7 +84,7 @@ Inventarul inițial este fictiv. Actualizează lista completă și resursele act
 În manevră se poate alege transport cu mașina, pilotina sau un remorcher alocat. La mutare, mașina poate prelua pilotul de la dana de destinație. Cursele permit maximum 4 piloți simultan și o abatere de cel mult 10 minute. Timpii de transfer se configurează în setări. La Rada Interioară se sugerează pilotina.
 
 ## Zona PGM și remorcherele
-- **PGM** (lângă locul de îmbarcare a pilotului) este zonă fără bazine. Pentru remorchere, timpi și deplasări este tratată ca Constanța Nord; remorcherul ajunge la navă la 15 min după urcarea pilotului la sosire. La PGM sosirea se execută cu remorchere (altfel apare avertisment).
+- **PGM** (lângă locul de îmbarcare a pilotului) este zonă fără bazine. Pentru remorchere face parte din zona Agigea (remorcherele din Agigea ajung în 5 min (`tugAgigeaPGM`), cele din Constanța Nord în ~30 min, setarea `tugNordPGM`); pentru mașină și pilot este tratată ca Constanța Nord; manevra cu remorcherul începe la 10 min după îmbarcarea pilotului la sosire (la fel în Agigea; setarea `tugArriveAgigea`). La PGM sosirea se execută cu remorchere (altfel apare avertisment).
 - **Rada Interioară**: manevrele nu se execută cu remorchere; dacă sunt alocate, apare avertisment, iar optimizarea le scoate.
 - Remorcherele nu sunt obligatorii pentru toate manevrele: fără necesar de remorcare introdus, manevra rămâne fără remorchere și nu primește avertisment. Optimizarea alocă remorchere doar când există un necesar (sau la sosire în PGM). Cererile simultane pot fi introduse fără remorchere.
 - **PGM** este în același loc cu punctul de îmbarcare: pilotul este dus/adus doar cu pilotina (transfer implicit 5 min, setare `transferPGM`).
