@@ -92,3 +92,5 @@ Inventarul inițial este fictiv. Actualizează lista completă și resursele act
 - **Sosiri cu aceeași pilotină (aceeași zonă):** pilotina lasă pilotul 1 la prima navă și așteaptă pilotul 2 dacă diferența dintre urcările pilotilor este de cel mult 30 min (setare `boatWaitMax`). Dacă așteptarea ar fi mai mare, pilotina merge la Șerpărie imediat după ce lasă pilotul 1 și îl aduce pe al doilea (13 + 13 min, configurabile). Planul apare pe cardul manevrei.
 - Cereri simultane: manevrele propuse anterior în aceeași listă sunt acum luate în calcul la alocarea pilotului, mașinii și remorcherului (înainte, două nave primeau aceleași resurse).
 - Rada Interioară și PGM sunt la punctul de îmbarcare: pilotina rămâne în aceeași poziție între cele două zone (0 min) și poate lăsa pilotul 1 la o navă și pilotul 2 la cealaltă fără conflict de zonă.
+- Drumul pilotinei: Constanța Nord ↔ Agigea 30 min; PGM ↔ Agigea 15 min (punct de îmbarcare ↔ Agigea, setarea `transferPoint`).
+- Drumul pilotinei Constanța Nord ↔ PGM: 25 min (setarea `boatNordPGM`).
