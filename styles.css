@@ -51,3 +51,20 @@
 @media(max-width:600px){.flow-btn{flex:1;padding:10px 12px;font-size:12px}}
 
 .tug-transfer.ok{background:#fff;border-style:dashed}
+
+.tug-options{display:block!important;max-height:300px!important;overflow:auto;padding:8px!important}
+.tug-summary{position:sticky;top:-8px;z-index:1;background:#fff;padding:6px 2px 8px;font-size:12px;font-weight:700;color:var(--blue);border-bottom:1px solid var(--line);margin-bottom:6px}
+.tug-group h4{margin:8px 0 6px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.tug-group h4 em{font-style:normal;color:var(--green);text-transform:none;letter-spacing:0;margin-left:6px}
+.tug-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tug-option{min-height:48px!important;padding:10px!important;border:1px solid var(--line);font-size:13px!important;background:#fff!important}
+.tug-option.on{border-color:var(--blue);background:#e8f4f8!important}
+.tug-option input{width:20px;height:20px}
+.tug-option b{font-size:13px!important}
+.tug-option small{font-size:11px!important}
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{width:100%;padding-right:46px!important}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:18px;cursor:pointer;padding:6px;line-height:1}
+.check-field:has(#tugs){grid-column:1/-1}
+.tug-option{display:flex!important;flex-direction:row!important;align-items:center!important}
+.tug-option input{flex:none}

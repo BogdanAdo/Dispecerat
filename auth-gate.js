@@ -92,3 +92,10 @@ const savedAuth=readAuth(),sessionRole=sessionStorage.getItem(AUTH_SESSION);
 if(!savedAuth)showAuthMode(true);
 else if(sessionRole==='Dispecer'||sessionRole==='Pilot')authenticateAs(sessionRole).catch(error=>{sessionStorage.removeItem(AUTH_SESSION);authError('#loginError',error.message||'Sesiunea nu a putut fi restaurată.');showAuthMode(false)});
 else showAuthMode(false);
+
+/* Buton „arată parola”: când parola este vizibilă, confirmarea se completează singură și se ascunde */
+(function(){const pairs={setupDispatch:'setupDispatch2',setupPilot:'setupPilot2',newDispatchPassword:'confirmDispatchPassword',newPilotPassword:'confirmPilotPassword'};
+document.querySelectorAll('input[type=password]').forEach(input=>{const wrap=document.createElement('span');wrap.className='pw-wrap';input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);const b=document.createElement('button');b.type='button';b.className='pw-eye';b.title='Arată/ascunde parola';b.setAttribute('aria-label','Arată parola');b.textContent='👁';wrap.appendChild(b);
+const confirm=pairs[input.id]?document.getElementById(pairs[input.id]):null,sync=()=>{if(confirm&&input.type==='text')confirm.value=input.value};
+input.addEventListener('input',sync);
+b.onclick=()=>{const show=input.type==='password';input.type=show?'text':'password';b.textContent=show?'🙈':'👁';b.setAttribute('aria-label',show?'Ascunde parola':'Arată parola');if(confirm){const label=confirm.closest('label');if(label)label.style.display=show?'none':'';sync()}}})})();

@@ -97,3 +97,6 @@ Inventarul inițial este fictiv. Actualizează lista completă și resursele act
 - **Pilot la bord** (Dispecer): mută startul manevrei la ora reală a urcării pilotului, o trece „În desfășurare” și recalculează de aici bazinul, remorcherele și transferurile (ducerea pilotului dinainte nu se mai ia în calcul).
 - **Termină manevra** (Dispecer): manevra devine „Finalizată” la ora apăsării; pilotul, pilotina, mașina și remorcherele devin libere imediat. Butoanele nu sunt disponibile pentru rolul Pilot (sincronizarea îi permite doar decalajul).
 - Remorcherele dintr-o altă zonă pleacă mai devreme (timpul de transfer) ca să ajungă la navă odată cu cele din zona manevrei; pe card se vede pentru fiecare „ajunge HH:MM”.
+- Selectorul de remorchere din formular este grupat pe zone (zona manevrei prima), cu cartonașe mari și rezumat „Selectate: 2 — 40 t + 20 t”.
+- Remorcherul se consideră în zona ultimei manevre doar dacă a terminat-o cu mai puțin de 2 ore înainte (setarea `tugReturnHours`); altfel este în zona de bază din inventar.
+- Câmpurile de parolă au buton „arată parola” (👁); cât timp parola e vizibilă, confirmarea se completează automat și se ascunde.
