@@ -1,23 +1,21 @@
 (function(){
   const TOLERANCE = 10, SEATS = 4;
-  const active = m => m.status !== 'Anulată' && m.status !== 'Finalizată';
+  const active = m => m.status !== 'Anulată' && (m.status !== 'Finalizată' || new Date(planned(m)).getTime()+Number(m.duration||90)*60000 > Date.now()-86400000);
   const planned = m => new Date(new Date(m.start).getTime() + Number(m.delay || 0) * 60000);
   const plus = (date, mins) => new Date(date.getTime() + mins * 60000);
   const settingsFor = s => ({
     baseNorth: Number(s.carBaseToNorth ?? 25), baseAgigea: Number(s.carBaseToAgigea ?? (Number(s.carBaseToNorth ?? 25)+Number(s.carNorthToAgigea ?? 20))), agigeaBase: Number(s.carAgigeaToBase ?? (Number(s.carAgigeaToNorth ?? 20)+Number(s.carNorthToBase ?? 25))), northAgigea: Number(s.carNorthToAgigea ?? 20),
     agigeaNorth: Number(s.carAgigeaToNorth ?? 20), northBase: Number(s.carNorthToBase ?? 25),
     betweenNorth: Number(s.carWithinNorth ?? 25), betweenAgigea: Number(s.carWithinAgigea ?? 20),
-    duration: Number(s.duration ?? 90)
+    raw: s, duration: Number(s.duration ?? 90)
   });
-  const outbound = (zone, s) => zone === 'Agigea' ? s.baseAgigea : s.baseNorth;
-  const inbound = (zone, s) => zone === 'Agigea' ? s.agigeaBase : s.northBase;
-  function leg(a, b, s){
-    if (a.zone === b.zone) return a.dock && a.dock === b.dock ? 0 : a.zone === 'Agigea' ? s.betweenAgigea : s.betweenNorth;
-    return a.zone === 'Agigea' ? s.agigeaNorth : s.northAgigea;
-  }
+  const outbound = (zone,s) => zone==='Mangalia'?Number(s.raw.carBaseToMangalia??60):zone==='Midia'?Number(s.raw.carBaseToMidia??45):zone==='Agigea'?s.baseAgigea:s.baseNorth;
+  const inbound = (zone,s) => zone==='Mangalia'?Number(s.raw.carMangaliaToBase??60):zone==='Midia'?Number(s.raw.carMidiaToBase??45):zone==='Agigea'?s.agigeaBase:s.northBase;
+  function leg(a,b,s){return a.zone===b.zone&&a.dock&&a.dock===b.dock?0:roadTravel(a.zone,b.zone,s.raw)}
   /* La mutare: pilotul este dus la dana inițială și preluat, la final, de la dana de destinație. */
   function stopsFor(m, s){
     const pilot = m.pilot || m.id;
+    if (m.type === 'Sosire') return [{job:m,pilot,kind:'pick',time:plus(planned(m),Number(m.duration||s.duration)),zone:m.zone,dock:m.dock}];
     if (m.type !== 'Mutare') return [{job: m, pilot, kind: 'drop', time: planned(m), zone: m.zone, dock: m.dock}];
     return [
       {job: m, pilot, kind: 'drop', time: planned(m), zone: m.fromZone || m.zone, dock: m.dockFrom},
@@ -74,12 +72,12 @@
         trip = buildTrip(jobs, i, new Date(earliest), s);
         issues.push({ids: [last.id, first.job.id], message: `${carName} nu poate ajunge la ${first.job.ship} în ±${TOLERANCE} minute`});
       }
-      for (const stop of trip.stops) (stop.kind === 'pick' ? pickById : byId).set(stop.job.id, stop);
+      for (const stop of trip.stops) (stop.kind === 'pick' && stop.job.type==='Mutare' ? pickById : byId).set(stop.job.id, stop);
       trips.push(trip); i += trip.stops.length; free = trip.returnAt; last = trip.stops[trip.stops.length - 1].job;
     }
     return {trips, byId, pickById, issues};
   };
   window.carStopFor = function(m, list, settings){ if (!m.car || (m.pilotTransport || 'car') !== 'car') return null; return window.buildCarPlan(list, m.car, settings).byId.get(m.id) || null; };
   window.carPickupFor = function(m, list, settings){ if (!m.car || (m.pilotTransport || 'car') !== 'car') return null; return window.buildCarPlan(list, m.car, settings).pickById.get(m.id) || null; };
-  window.carAssignmentFits = function(m, name, list, settings){ const trial = list.filter(x => x.id !== m.id).concat({...m, car: name}); return window.buildCarPlan(trial, name, settings).issues.length === 0; };
+  window.carAssignmentFits = function(m, name, list, settings){ const trial = list.filter(x => x.id !== m.id).concat({...m, car: name}); return window.buildCarPlan(trial, name, settings).issues.every(issue=>!issue.ids.includes(m.id)); };
 })();
