@@ -20,3 +20,7 @@
 .tug-company-group .inventory-add{flex-wrap:wrap}.tug-company-group .inventory-add input[data-new-tug]{flex:1 0 100%;min-width:100%;height:36px;color:var(--ink);font-size:12px;padding:8px 10px}.tug-company-group .inventory-add input[data-new-tug]::placeholder{color:#758792;opacity:1}
 
 .settings-grid>.setting-group-title{grid-column:1/-1;margin:8px 0 -4px;padding-bottom:7px;border-bottom:1px solid var(--line);font:700 13px Manrope;color:var(--ink)}.setting-card{min-height:84px}
+
+.tug-location-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0}
+.tug-location-row .tug-location-label{display:flex;flex:1 0 100%;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--ink)}
+.tug-location-label select{display:block;flex:1;min-width:145px;max-width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel,#fff);color:var(--ink);font-size:13px}
