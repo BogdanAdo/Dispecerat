@@ -118,8 +118,8 @@ function boatSorties(name){
   return groups.map(g=>({start:new Date(+g.first-outbound*60000),end:new Date(+g.last+inbound*60000),ships:[...g.ships]}));
 }
 
-const tz=z=>z==='PGM'?'Constanța Nord':z;
-const zg=z=>z==='Rada Interioară'||z==='PGM'?'Punct de îmbarcare':z;
+function tz(z){return z==='PGM'?'Constanța Nord':z}
+function zg(z){return z==='Rada Interioară'||z==='PGM'?'Punct de îmbarcare':z}
 function maneuverBoatOnly(m){return maneuverHasRada(m)||[m.zone,m.fromZone,m.toZone].includes('PGM')}
 function maneuverNoTugs(m){return maneuverHasRada(m)}
 function maneuverHasRada(m){return [m.zone,m.basin,...(m.type==='Mutare'?[m.fromZone,m.toZone,m.basinFrom,m.basinTo]:[])].some(b=>/rad[ăa] interioar/i.test(b||''))}
