@@ -103,3 +103,11 @@ Inventarul inițial este fictiv. Actualizează lista completă și resursele act
 - **Parole:** cu Supabase configurat (cele două adrese din `supabase-config.js`), parolele sunt cele ale conturilor Supabase și valabile pe orice dispozitiv; ecranul „Setează parolele” nu mai apare, se afișează direct „Introdu parola”. Ecranul de setare (parole salvate local, doar în acel browser) apare numai când Supabase nu este configurat.
 - **Sosire:** pilotina duce întotdeauna pilotul la navă (punctul de îmbarcare, la ora de start), indiferent de mijlocul ales pentru preluarea de la dană (mașină, pilotină sau remorcher). Pilotina este obligatorie la sosire (în afara zonelor cu drum pe șosea, Mangalia/Midia); optimizarea o alocă automat.
 - **Plecare:** pilotina preia obligatoriu pilotul de la punctul de îmbarcare, la terminarea manevrei; ducerea la dană rămâne la mijlocul ales. La **PGM** și **Rada Interioară** pilotul este transportat cu pilotina la toate tipurile de manevră (sosire, plecare, mutare); fără pilotină alocată apare avertisment.
+
+## Publicarea funcției `admin-passwords` (schimbarea parolelor)
+GitHub Pages publică doar aplicația. Funcția din `supabase/functions/admin-passwords` trebuie publicată separat în proiectul Supabase `wwujfohrrhwbevcaltry`:
+1. Instalează Supabase CLI și autentifică-te: `supabase login`.
+2. Din folderul proiectului: `supabase functions deploy admin-passwords --project-ref wwujfohrrhwbevcaltry`
+3. Dacă butonul „Schimbă parolele” primește 401 „Invalid JWT” (cheile noi `sb_publishable_…`), publică cu `--no-verify-jwt`; funcția verifică singură utilizatorul și rolul de dispecer.
+4. `SUPABASE_URL`, `SUPABASE_ANON_KEY` și `SUPABASE_SERVICE_ROLE_KEY` sunt puse automat de Supabase; nu le pune în aplicație.
+5. Tabelul `port_control_roles` trebuie să conțină cele două conturi (vezi `supabase-schema.sql`).
