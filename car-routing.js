@@ -4,13 +4,13 @@
   const planned = m => new Date(new Date(m.start).getTime() + Number(m.delay || 0) * 60000);
   const plus = (date, mins) => new Date(date.getTime() + mins * 60000);
   const settingsFor = s => ({
-    baseNorth: Number(s.carBaseToNorth ?? 25), northAgigea: Number(s.carNorthToAgigea ?? 20),
+    baseNorth: Number(s.carBaseToNorth ?? 25), baseAgigea: Number(s.carBaseToAgigea ?? (Number(s.carBaseToNorth ?? 25)+Number(s.carNorthToAgigea ?? 20))), agigeaBase: Number(s.carAgigeaToBase ?? (Number(s.carAgigeaToNorth ?? 20)+Number(s.carNorthToBase ?? 25))), northAgigea: Number(s.carNorthToAgigea ?? 20),
     agigeaNorth: Number(s.carAgigeaToNorth ?? 20), northBase: Number(s.carNorthToBase ?? 25),
     betweenNorth: Number(s.carWithinNorth ?? 25), betweenAgigea: Number(s.carWithinAgigea ?? 20),
     duration: Number(s.duration ?? 90)
   });
-  const outbound = (zone, s) => zone === 'Agigea' ? s.baseNorth + s.northAgigea : s.baseNorth;
-  const inbound = (zone, s) => zone === 'Agigea' ? s.agigeaNorth + s.northBase : s.northBase;
+  const outbound = (zone, s) => zone === 'Agigea' ? s.baseAgigea : s.baseNorth;
+  const inbound = (zone, s) => zone === 'Agigea' ? s.agigeaBase : s.northBase;
   function leg(a, b, s){
     if (a.zone === b.zone) return a.dock && a.dock === b.dock ? 0 : a.zone === 'Agigea' ? s.betweenAgigea : s.betweenNorth;
     return a.zone === 'Agigea' ? s.agigeaNorth : s.northAgigea;

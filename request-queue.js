@@ -10,16 +10,16 @@
     document.querySelectorAll('[data-remove-request]').forEach(button=>button.onclick=()=>{state.requests=state.requests.filter(x=>x.id!==button.dataset.removeRequest);state.queueProposal=null;save();});
   }
   function tugCombinations(requirements){
-    let combinations=[[]];
-    for(const power of [40,20,10]){const count=Number(requirements?.[power]||0);if(!count)continue;const available=active('tugs').filter(t=>Number(t.power)===power),choices=[];function choose(start,picked){if(picked.length===count){choices.push(picked);return}for(let i=start;i<available.length;i++)choose(i+1,[...picked,available[i]])}choose(0,[]);if(!choices.length)return[];combinations=combinations.flatMap(current=>choices.map(choice=>current.concat(choice)))}
-    return combinations;
+    const slots=[...Array(Number(requirements?.[40]||0)).fill(40),...Array(Number(requirements?.[20]||0)).fill(20),...Array(Number(requirements?.[10]||0)).fill(10)],available=active('tugs');let combinations=[];
+    function choose(index,picked){if(index===slots.length){combinations.push(picked);return}const needed=slots[index],allowed=needed===10?[10,20]:needed===20?[20,40]:[40];for(const power of allowed)for(const tug of available.filter(t=>Number(t.power)===power&&!picked.some(x=>x.name===t.name)))choose(index+1,[...picked,tug])}
+    if(slots.length)choose(0,[]);return combinations;
   }
   function makeCandidate(request,start,pilot,boat,car,tugs){
-    const stamp=dtLocal(start);return{id:uid(),requestId:request.id,ship:request.ship,length:Number(request.length),type:request.type,zone:request.zone,basin:request.basin,dock:request.type==='Mutare'?'':request.dock||'',fromZone:request.type==='Mutare'?request.fromZone:request.zone,toZone:request.zone,basinFrom:request.type==='Mutare'?request.basinFrom:request.basin,dockFrom:request.type==='Mutare'?request.dockFrom||'':'',dockTo:request.type==='Mutare'?request.dock||'':'',duration:Number(state.settings.duration||90),start:stamp,pilotBoardAt:request.type==='Sosire'?stamp.slice(11,16):'',pilot:pilot.name,boat:boat?.name||'',car:car.name,tugs:tugs.map(t=>t.name),lines:'',status:'Planificată',notes:'Propusă din lista de cereri simultane',tugReq:{...request.tugRequirements},tugNeed:tugs.reduce((sum,t)=>sum+Number(t.power||0),0)};
+    const stamp=dtLocal(start),pilotTransport=request.type==='Plecare'?'boat':'car';return{id:uid(),requestId:request.id,ship:request.ship,length:Number(request.length),type:request.type,zone:request.zone,basin:request.basin,dock:request.type==='Mutare'?'':request.dock||'',fromZone:request.type==='Mutare'?request.fromZone:request.zone,toZone:request.zone,basinFrom:request.type==='Mutare'?request.basinFrom:request.basin,dockFrom:request.type==='Mutare'?request.dockFrom||'':'',dockTo:request.type==='Mutare'?request.dock||'':'',duration:Number(state.settings.duration||90),start:stamp,pilotBoardAt:request.type==='Sosire'?stamp.slice(11,16):'',pilot:pilot.name,boat:boat?.name||'',car:pilotTransport==='car'?car?.name||'':'',pilotTransport,tugs:tugs.map(t=>t.name),lines:'',status:'Planificată',notes:'Propusă din lista de cereri simultane',tugReq:{...request.tugRequirements},tugNeed:tugs.reduce((sum,t)=>sum+Number(t.power||0),0)};
   }
   function assignmentsFor(request,start,scheduled){
     const pilotList=active('pilots').filter(p=>p.cat===1||requiredPilot(request.length)===2).sort((a,b)=>a.cat-b.cat);
-    const boats=request.type==='Mutare'?[null]:active('boats'),cars=active('cars'),tugSets=tugCombinations(request.tugRequirements);let first=null,count=0;
+    const boats=request.type==='Mutare'?[null]:active('boats'),cars=request.type==='Plecare'?[null]:active('cars'),tugSets=tugCombinations(request.tugRequirements);let first=null,count=0;
     if(!pilotList.length||!boats.length||!cars.length||!tugSets.length)return{first:null,count:0};
     const base=state.maneuvers;try{
       for(const pilot of pilotList)for(const boat of boats)for(const car of cars)for(const tugs of tugSets){
