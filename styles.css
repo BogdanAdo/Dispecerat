@@ -24,3 +24,10 @@
 .tug-location-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0}
 .tug-location-row .tug-location-label{display:flex;flex:1 0 100%;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--ink)}
 .tug-location-label select{display:block;flex:1;min-width:145px;max-width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel,#fff);color:var(--ink);font-size:13px}
+
+.tug-add-panel{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(35,120,175,.08)}
+.tug-add-panel h4{margin:0 0 10px;font-size:15px;color:var(--ink)}
+.tug-add-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.tug-add-fields label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--ink)}
+.tug-add-fields input,.tug-add-fields select{width:100%;min-width:0;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel,#fff);color:var(--ink)}
+.tug-add-button{margin-top:12px;padding:10px 14px;border:0;border-radius:8px;background:#086b9f;color:white;font-weight:700;cursor:pointer}
