@@ -18,6 +18,7 @@ async function verifyPassword(password,record){
   if(!record)return false;
   return(await passwordHash(password,authBase64ToBytes(record.salt)))===record.hash;
 }
+function cloudAuth(){const sync=window.portControlSync;return !!(sync&&sync.configured('Dispecer')&&sync.configured('Pilot'))}
 function readAuth(){try{return JSON.parse(localStorage.getItem(AUTH_STORE)||'null')}catch{return null}}
 function authError(id,message){auth$(id).textContent=message}
 function showAuthMode(setup){
@@ -85,11 +86,11 @@ auth$('#passwordForm').onsubmit=async event=>{
 
 auth$('#logoutBtn').onclick=async()=>{
   await window.portControlSync?.logout();sessionStorage.removeItem(AUTH_SESSION);state.role='Vizualizare';auth$('#logoutBtn').textContent='↪';save();
-  auth$('#authLoginForm').reset();authError('#loginError','');showAuthMode(!readAuth());
+  auth$('#authLoginForm').reset();authError('#loginError','');showAuthMode(!readAuth()&&!cloudAuth());
 };
 
 const savedAuth=readAuth(),sessionRole=sessionStorage.getItem(AUTH_SESSION);
-if(!savedAuth)showAuthMode(true);
+if(!savedAuth&&!cloudAuth())showAuthMode(true);
 else if(sessionRole==='Dispecer'||sessionRole==='Pilot')authenticateAs(sessionRole).catch(error=>{sessionStorage.removeItem(AUTH_SESSION);authError('#loginError',error.message||'Sesiunea nu a putut fi restaurată.');showAuthMode(false)});
 else showAuthMode(false);
 
