@@ -13,7 +13,8 @@
   const inbound = (zone,s) => zone==='Mangalia'?Number(s.raw.carMangaliaToBase??60):zone==='Midia'?Number(s.raw.carMidiaToBase??45):zone==='Agigea'?s.agigeaBase:s.northBase;
   function leg(a,b,s){return a.zone===b.zone&&a.dock&&a.dock===b.dock?0:roadTravel(a.zone,b.zone,s.raw)}
   /* La mutare: pilotul este dus la dana inițială și preluat, la final, de la dana de destinație. */
-  function stopsFor(m, s){
+  function stopsFor(m, s){ return stopsRaw(m, s).filter(x => !(m.pilotOnBoard && x.kind === 'drop')); }
+  function stopsRaw(m, s){
     const pilot = m.pilot || m.id;
     if (m.type === 'Sosire') return [{job:m,pilot,kind:'pick',time:plus(planned(m),Number(m.duration||s.duration)),zone:m.zone,dock:m.dock}];
     if (m.type !== 'Mutare') return [{job: m, pilot, kind: 'drop', time: planned(m), zone: m.zone, dock: m.dock}];

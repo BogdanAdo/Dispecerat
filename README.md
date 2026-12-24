@@ -94,3 +94,6 @@ Inventarul inițial este fictiv. Actualizează lista completă și resursele act
 - Rada Interioară și PGM sunt la punctul de îmbarcare: pilotina rămâne în aceeași poziție între cele două zone (0 min) și poate lăsa pilotul 1 la o navă și pilotul 2 la cealaltă fără conflict de zonă.
 - Drumul pilotinei: Constanța Nord ↔ Agigea 30 min; PGM ↔ Agigea 15 min (punct de îmbarcare ↔ Agigea, setarea `transferPoint`).
 - Drumul pilotinei Constanța Nord ↔ PGM: 25 min (setarea `boatNordPGM`).
+- **Pilot la bord** (Dispecer): mută startul manevrei la ora reală a urcării pilotului, o trece „În desfășurare” și recalculează de aici bazinul, remorcherele și transferurile (ducerea pilotului dinainte nu se mai ia în calcul).
+- **Termină manevra** (Dispecer): manevra devine „Finalizată” la ora apăsării; pilotul, pilotina, mașina și remorcherele devin libere imediat. Butoanele nu sunt disponibile pentru rolul Pilot (sincronizarea îi permite doar decalajul).
+- Remorcherele dintr-o altă zonă pleacă mai devreme (timpul de transfer) ca să ajungă la navă odată cu cele din zona manevrei; pe card se vede pentru fiecare „ajunge HH:MM”.
